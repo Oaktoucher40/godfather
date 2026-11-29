@@ -1897,17 +1897,17 @@ header .shell.nav{width:100%;max-width:none;margin:0;padding-left:18px;padding-r
           <div class="refinery-pool-top">
             <div>
               <span class="refinery-kicker">Refinery allocation · public ledger</span>
-              <strong class="refinery-remaining"><span id="refineryPoolRemaining">62,061,439</span> $GODFATHΣR</strong>
+              <strong class="refinery-remaining"><span id="refineryPoolRemaining">56,342,815</span> $GODFATHΣR</strong>
               <div class="refinery-pool-meta">Remaining from the initial <strong>100,000,000 $GODFATHΣR</strong> allocation</div>
             </div>
             <div class="refinery-pool-stat">
               <span class="refinery-kicker">Distributed (gross)</span>
-              <strong><span id="refineryPoolPaid">37,938,561</span> $GODFATHΣR</strong>
-              <span class="refinery-pool-meta"><span id="refineryCompletedCount">22</span> completed exchanges</span>
+              <strong><span id="refineryPoolPaid">43,657,185</span> $GODFATHΣR</strong>
+              <span class="refinery-pool-meta"><span id="refineryCompletedCount">24</span> completed exchanges</span>
             </div>
           </div>
-          <div class="refinery-progress-track" id="refineryProgressTrack" role="progressbar" aria-label="Sigma Refinery allocation used" aria-valuemin="0" aria-valuemax="100000000" aria-valuenow="37938561"><div class="refinery-progress-fill" id="refineryProgressFill" style="width:37.938561%"></div></div>
-          <div class="refinery-progress-labels"><span><span id="refineryUsedPct">37.94%</span> distributed</span><span><span id="refineryRemainingPct">62.06%</span> remaining</span></div>
+          <div class="refinery-progress-track" id="refineryProgressTrack" role="progressbar" aria-label="Sigma Refinery allocation used" aria-valuemin="0" aria-valuemax="100000000" aria-valuenow="43657185"><div class="refinery-progress-fill" id="refineryProgressFill" style="width:43.657185%"></div></div>
+          <div class="refinery-progress-labels"><span><span id="refineryUsedPct">43.66%</span> distributed</span><span><span id="refineryRemainingPct">56.34%</span> remaining</span></div>
           <p class="refinery-pool-meta">The available allocation is calculated from the $GODFATHΣR gross payouts published in the Refinery ledger below, not the dev wallet's total token balance. No global daily distribution cap. The Refinery pauses when the full allocation is exhausted.</p>
         </div>
 
@@ -1923,7 +1923,7 @@ header .shell.nav{width:100%;max-width:none;margin:0;padding-left:18px;padding-r
         <p class="refinery-note"><strong>More $SIGMA in the Fund means larger Sunday burns.</strong> The dev wallet accumulates the deposited $SIGMA in the Family's Fund. Every Sunday, it burns as many $GODFATHΣR tokens as the number of $SIGMA tokens held in the Fund (e.g., 1,000,000 $SIGMA in the Fund → 1,000,000 $GODFATHΣR burned). Separately, the 3% $GODFATHΣR transfer fee buys $SIGMA and distributes it pro rata to $GODFATHΣR holders.</p>
 
         <details class="log gold refinery-ledger" open>
-          <summary>The Sigma Refinery Ledger <span class="summary-tag">— <span id="refineryLedgerCount">22</span> recorded exchanges</span></summary>
+          <summary>The Sigma Refinery Ledger <span class="summary-tag">— <span id="refineryLedgerCount">24</span> recorded exchanges</span></summary>
           <div class="log-sub">Public record of sender wallets, reported USD deposit values and gross $GODFATHΣR payouts, with links to both transactions. Published manually; the payout details are developer-reported and can be checked using the linked transactions.</div>
           <div class="tablewrap">
             <table>
@@ -3022,6 +3022,16 @@ refineryLog: [
     depositTx: "https://orbmarkets.io/tx/5gd9gzE9cpqcHQxn7xFwMYw6J5w9pQcLvhoMDynb5bwQ9QHCLKNQ2LTQE78p2RLGi4iVAu4JtBMMNvp4zq7HwuzV",
     rewardTx: "https://orbmarkets.io/tx/kwXcB5LR24DYZDzDQvDjdAFzgsWcbGDKhUNfvfL6WQgHmzz24YHj1A2CmTDKfK1kaknKcnysCadEFUW9G3tuNbB", payoutBasis: "Developer-reported transfer; on-chain destination not independently verified" },
 
+
+  // Nov 29, 2026: two developer-reported deposits and gross payouts; USD amounts and price supplied by the developer.
+  // The reward transactions were paired in the order supplied; recipient addresses and actual transferred amounts were not independently verified.
+  // Each gross reward is the USD deposit value × 1.25 / $0.00001235, rounded to the nearest whole token (before 3% transfer tax).
+  { date: "2026-11-29", wallet: "6jJ9XCiPyu9gxovCDXs6CovCsWMLfmkQpKvDkq8S9opp", depositUsdReported: 27.10, godfatherSent: 2742915,
+    depositTx: "https://orbmarkets.io/tx/4jnRkjeyGjBZTrDvC384gAiHF8pPCgzhtSkEXY1ZUDF6o5vTtvxAqdeHTAvXq6rmbK5QWQqC5RnRPEedgUYLcQGb",
+    rewardTx: "https://orbmarkets.io/tx/5grCiGP2YPUiSfAZrbsnNAyiF76dp2ij1f1TVt5J7YZf3aYg7n9sSa32geXyCYR1dVZUCKq38dG3Q25M1dnDtZHP", payoutBasis: "Developer-reported transfer; on-chain destination not independently verified" },
+  { date: "2026-11-29", wallet: "9MzbuvtxAwpY427Q3T3hPuZX2U81h8WwaDZssKYGhaUH", depositUsdReported: 29.40, godfatherSent: 2975709,
+    depositTx: "https://orbmarkets.io/tx/5JUDzKBrtXzAKPQhQRuAYZgfuUmHFAyHAAPod1Fx42No2njNb6Y8ksHELsQMTYPyK6hFrXQTLs8sPjT8VF95M1U9",
+    rewardTx: "https://orbmarkets.io/tx/V3TxPB1dYxeZaGN8MUgx6mV9oyhBTtHdo3WkYWJD86Wz2Yy54Fes36uhrr7XDDtkB2b2xj5KCVa5CBQkzQESuXJ", payoutBasis: "Developer-reported transfer; on-chain destination not independently verified" },
 ],
   devWalletAddress: "ATuoUTvtViKWrGaonZDPWTAdLE8Eq8V3Dq1AHCCpPiXn", // public anyway — visible on-chain via any transaction
   godfatherMint: "Dqdshp9irA9fhXkBpi5GaMUk3HEf3aTevVim94S3Hj2m",
