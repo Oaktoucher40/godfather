@@ -2032,14 +2032,14 @@ header .shell.nav{width:100%;max-width:none;margin:0;padding-left:18px;padding-r
       <span class="phase-pill active"><span class="phase-dot"></span>Voluntary</span>
     </div>
     <h2>No cap. No formula. Just tribute.</h2>
-    <p class="phase-teaser-copy">Some in the Family send $GODFATHΣR to the burn wallet for no reason at all — no mechanism triggers it, no reward is owed. Just a wallet, choosing to burn, and letting the Godfather know. Loyalty like that tends to be remembered.</p>
+    <p class="phase-teaser-copy">Voluntary $GODFATHΣR burns made without a fixed formula or reward. Members can honor the Family, mark an occasion, or pay tribute to people whose lives left a lasting mark. Every recorded tribute is linked to its transaction.</p>
 
     <details class="log gold" style="margin-top:28px;">
       <summary>The Protection Money Ledger</summary>
-      <div class="log-sub">Unprompted tribute burns, sent and destroyed with nothing asked in return</div>
+      <div class="log-sub">Voluntary burns and memorial tributes, with transaction references and no rewards in return</div>
       <div class="tablewrap">
         <table>
-          <thead><tr><th>#</th><th>Date</th><th>Wallet</th><th>$GODFATHΣR burned</th><th>Transaction</th></tr></thead>
+          <thead><tr><th>#</th><th>Date</th><th>Wallet / Dedication</th><th>$GODFATHΣR burned</th><th>Transaction</th></tr></thead>
           <tbody id="tributeRows"><tr><td colspan="5" class="empty">No entries yet — the first one appears here.</td></tr></tbody>
         </table>
       </div>
@@ -2737,7 +2737,9 @@ const DATA = {
     { date: "October 6, 2026", wallet: "EBtQ...Qqds", walletFull: "EBtQ912uYYzzRs9BfWpoPNZPMGwSoALqZ9edbZsDQqds", sent: 500000, sigmaReward: 12700, tx: "https://orbmarkets.io/tx/2n9kCS6zCP2uYEqx8qHSUNyfMhbkZzcSkoKYN7rrYWmowUmNviuKQKEDK3KRznyaGrfQ213beYJKxMBhr7UjZuYm" }
   ], // each entry: { date, wallet, walletFull, sent, sigmaReward, tx } — the public, per-wallet Laundry ledger. "sent" is the gross $GODFATHΣR the wallet sent (max 1,000,000/day through Sept 26, 2026; max 500,000/day from Sept 27, 2026); "sigmaReward" is the $SIGMA actually paid back (120% of the value sent through Sept 26, 2026, then 115% from Sept 27, 2026 onward, at the time of the transfer); "tx" links the reward payout. The corresponding aggregate burn for each batch is tracked separately in buybackLog.
   tributeLog: [
-    { date: "September 16, 2026", wallet: "Dev Wallet", burned: 6165125.675911, tx: "https://orbmarkets.io/tx/TXGjWyV6fceoEpAghtStpSNuxLnb7AQmL7mL9Q8M63cNsBvMscSgiQtLEE46sjTwDNos6nHiupwvfdR9T1fXJYL" }
+    { date: "September 16, 2026", wallet: "Dev Wallet", burned: 6165125.675911, tx: "https://orbmarkets.io/tx/TXGjWyV6fceoEpAghtStpSNuxLnb7AQmL7mL9Q8M63cNsBvMscSgiQtLEE46sjTwDNos6nHiupwvfdR9T1fXJYL" },
+    // December 2, 2026 memorial burn. Date and amount provided by the project owner; sender wallet not supplied.
+    { date: "December 2, 2026", wallet: "Not provided", dedication: "In memory of Warren Buffett and Sir Michael Caine", burned: 1000070, tx: "https://orbmarkets.io/tx/47aGpeYuaFi8cWd8eVTjGSPZDMaA2guHYFPibir7VHD2zLEa9eGTxWPjoAzeT5yGcAcy42EUvdBmj2gh9UAEvjta" }
   ], // each entry: { date, wallet, burned, tx } — "Protection Money": wallets that burn $GODFATHΣR entirely on their own initiative, with no cap, no formula and no reward attached — a pure tribute to the Godfather, logged here for transparency alongside the other three mechanisms.
   oathLog: [
     {
@@ -3259,7 +3261,8 @@ if(sigmaFundBurnedTotalEl){ sigmaFundBurnedTotalEl.textContent = fmt(sigmaFundBu
   const rows = [];
   const add = (list, label) => (list || []).forEach(r => {
     const t = Date.parse(r.date); const burned = Number(r.burned) || 0;
-    if(Number.isFinite(t) && burned > 0) rows.push({ t, date: r.date, label, burned, tx: r.tx });
+    if(Number.isFinite(t) && (burned > 0 || (label === "Protection Money" && r.burned == null && r.tx)))
+      rows.push({ t, date: r.date, label: r.dedication ? "Protection Money · Memorial" : label, burned, pending: r.burned == null, tx: r.tx });
   });
   add(DATA.offeringLog, "Sunday Offering");
   add(sigmaFundExecuted, "SIGMA Fund step");
@@ -3273,7 +3276,7 @@ if(sigmaFundBurnedTotalEl){ sigmaFundBurnedTotalEl.textContent = fmt(sigmaFundBu
   if(!rows.length){ ul.innerHTML = '<li class="latest-empty">No burns recorded yet.</li>'; return; }
   rows.slice(0, 4).forEach(r => ul.insertAdjacentHTML("beforeend",
     `<li><span class="latest-date">${r.date}</span><span class="latest-what">${r.label}</span>` +
-    `<span class="latest-amt">${fmt(r.burned)}<small>burned</small></span>` +
+    `<span class="latest-amt">${r.pending ? "Amount pending" : fmt(r.burned)}<small>${r.pending ? "verification" : "burned"}</small></span>` +
     (r.tx ? `<a href="${r.tx}" target="_blank" rel="noopener noreferrer">View tx ↗</a>` : `<span></span>`) + `</li>`));
 })();
 
@@ -3371,7 +3374,9 @@ if(DATA.tributeLog && DATA.tributeLog.length){
   if(body){
     body.innerHTML="";
     DATA.tributeLog.forEach((r,i)=>body.insertAdjacentHTML("beforeend",`<tr>
-      <td>${i+1}</td><td>${r.date}</td><td>${r.wallet}</td><td>${fmt(r.burned)}</td>
+      <td>${i+1}</td><td>${r.date}${r.burned == null ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">Reported date</div>` : ""}</td>
+      <td>${r.wallet}${r.dedication ? `<div style="font-size:12px;line-height:1.55;max-width:290px;margin-top:5px;color:var(--gold)">${r.dedication}</div>` : ""}</td>
+      <td>${r.burned == null ? "Pending verification" : fmt(r.burned)}</td>
       <td>${r.tx?`<a href="${r.tx}" target="_blank" rel="noopener noreferrer">View ↗</a>`:"—"}</td>
     </tr>`));
   }
