@@ -1834,7 +1834,7 @@ header .shell.nav{width:100%;max-width:none;margin:0;padding-left:18px;padding-r
       </article>
     </div>
     <div class="burn-breakdown">
-      <div class="burn-breakdown-head">Total $GODFATHΣR burned across all mechanisms</div>
+      <div class="burn-breakdown-head">Total $GODFATHΣR burned on-chain</div>
       <strong class="burn-breakdown-total" id="totalBurnedAll">0</strong>
       <div class="burn-breakdown-rows">
         <div class="burn-breakdown-row"><span>The Oath</span><strong id="oathBurnedTotal">0</strong></div>
@@ -1842,25 +1842,16 @@ header .shell.nav{width:100%;max-width:none;margin:0;padding-left:18px;padding-r
         <div class="burn-breakdown-row"><span>The Laundry</span><strong id="buybackBurnedTotal">0</strong></div>
         <div class="burn-breakdown-row"><span>Protection Money</span><strong id="tributeBurnedTotal">0</strong></div>
         <div class="burn-breakdown-row"><span>SIGMA Fund</span><strong id="sigmaFundBurnedTotal">0</strong></div>
+        <div class="burn-breakdown-row"><span>Additional On-chain Burns</span><strong id="additionalBurnedTotal">0</strong></div>
+        <p id="burnReconciliationNote" class="dev-wallet-note">Additional burns reconcile the documented ledgers with the on-chain supply.</p>
       </div>
     </div>
 
     <div class="burnwallet-card">
       <span class="reserve-label">Locked forever from dev wallet</span>
       <div class="burnwallet-row">
-        <strong class="dev-wallet-number" id="devLockedAmount" style="flex:1;min-width:220px;">80,000,000 $GODFATHΣR</strong>
-        <a href="https://stakepoint.app/locks/cmufxci2i0000gm0bmzpp5ylu" target="_blank" rel="noopener noreferrer" class="copybtn top-copy">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <span>Lock #1 · 51.5M ↗</span>
-        </a>
-        <a href="https://stakepoint.app/locks/cmukttslf0000l704rkdew2ir" target="_blank" rel="noopener noreferrer" class="copybtn top-copy">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <span>Lock #2 · 8.5M ↗</span>
-        </a>
-        <a href="https://stakepoint.app/locks/cmw28m5yr0000jr08y4tkbgf5" target="_blank" rel="noopener noreferrer" class="copybtn top-copy">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          <span>Lock #3 · 20M ↗</span>
-        </a>
+        <strong class="dev-wallet-number" id="devLockedAmount" style="flex:1;min-width:220px;">100,000,000 $GODFATHΣR</strong>
+        <a href="https://stakepoint.app/locks?q=GODFATHER" target="_blank" rel="noopener noreferrer" class="copybtn top-copy"><span>100M</span></a>
       </div>
       <p class="dev-wallet-note">Locked forever on @StakePointApp. The $SIGMA they earn stays claimable.</p>
     </div>
@@ -2411,7 +2402,7 @@ header .shell.nav{width:100%;max-width:none;margin:0;padding-left:18px;padding-r
       </details>
       <details>
         <summary>Is the locked supply really locked?</summary>
-        <div class="detail-body">80,000,000 $GODFATHΣR from the dev wallet are locked forever on StakePoint, in three public locks linked under <a href="#remaining-supply">The Numbers</a>. The tokens can never move again; only the $SIGMA they earn can still be claimed.</div>
+        <div class="detail-body">100,000,000 $GODFATHΣR from the dev wallet are locked forever on StakePoint, in four public locks linked under <a href="#remaining-supply">The Numbers</a>. The tokens can never move again; only the $SIGMA they earn can still be claimed.</div>
       </details>
       <details>
         <summary>Can burns be verified?</summary>
@@ -2506,7 +2497,8 @@ const DATA = {
   contractAddress: "Dqdshp9irA9fhXkBpi5GaMUk3HEf3aTevVim94S3Hj2m",
   vaultWallet: "6i9rmzmz1khmLH5j1sjkQdEAaziZVT7Ryo6KCYomuo5y",
   totalSupply: 1000000000,
-  lockedForever: 80000000, // permanently locked on StakePoint; still included in on-chain supply
+  lastKnownOnChainSupply: 885837535.81, // December 19 reconciliation snapshot minus December 20 Sunday Offering
+  lockedForever: 100000000, // permanently locked on StakePoint; still included in on-chain supply
   offering: {          // The Sunday Offering: every week, 1 $GODFATHΣR burns for every $SIGMA the Fund holds
     weekday: 0,        // 0 = Sunday
     hour: 20,          // placeholder time — confirm
@@ -3223,18 +3215,20 @@ const sigmaFundExecuted = sigmaFundCfg.executed || [];
 const offeringLog = DATA.offeringLog || [];
 const sigmaFundBurnedSum = sigmaFundExecuted.reduce((sum, r) => sum + (Number(r.burned) || 0), 0)
   + offeringLog.reduce((sum, r) => sum + (Number(r.burned) || 0), 0);
-const totalBurnedAllSum = oathBurnedSum + familyBurnedSum + buybackBurnedSum + tributeBurnedSum + sigmaFundBurnedSum;
+const documentedBurnedSum = oathBurnedSum + familyBurnedSum + buybackBurnedSum + tributeBurnedSum + sigmaFundBurnedSum;
+const totalBurnedAllSum = DATA.totalSupply - DATA.lastKnownOnChainSupply;
 
+const fmtSupply = n => new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(n);
 const oathBurnedTotalEl = document.getElementById("oathBurnedTotal");
-if(oathBurnedTotalEl){ oathBurnedTotalEl.textContent = fmt(oathBurnedSum); }
+if(oathBurnedTotalEl){ oathBurnedTotalEl.textContent = fmtSupply(oathBurnedSum); }
 const familyBurnedTotalEl = document.getElementById("familyBurnedTotal");
-if(familyBurnedTotalEl){ familyBurnedTotalEl.textContent = fmt(familyBurnedSum); }
+if(familyBurnedTotalEl){ familyBurnedTotalEl.textContent = fmtSupply(familyBurnedSum); }
 const buybackBurnedTotalEl = document.getElementById("buybackBurnedTotal");
-if(buybackBurnedTotalEl){ buybackBurnedTotalEl.textContent = fmt(buybackBurnedSum); }
+if(buybackBurnedTotalEl){ buybackBurnedTotalEl.textContent = fmtSupply(buybackBurnedSum); }
 const tributeBurnedTotalEl = document.getElementById("tributeBurnedTotal");
-if(tributeBurnedTotalEl){ tributeBurnedTotalEl.textContent = fmt(tributeBurnedSum); }
+if(tributeBurnedTotalEl){ tributeBurnedTotalEl.textContent = fmtSupply(tributeBurnedSum); }
 const sigmaFundBurnedTotalEl = document.getElementById("sigmaFundBurnedTotal");
-if(sigmaFundBurnedTotalEl){ sigmaFundBurnedTotalEl.textContent = fmt(sigmaFundBurnedSum); }
+if(sigmaFundBurnedTotalEl){ sigmaFundBurnedTotalEl.textContent = fmtSupply(sigmaFundBurnedSum); }
 
 // The SIGMA Fund panel: one row per $SIGMA market-cap step, driven by DATA.sigmaFund.
 (function renderSigmaFund(){
@@ -3261,7 +3255,7 @@ if(sigmaFundBurnedTotalEl){ sigmaFundBurnedTotalEl.textContent = fmt(sigmaFundBu
   const countEl = document.getElementById("sfExecutedCount");
   if(countEl) countEl.textContent = fmt(sigmaFundExecuted.length);
   const burnedEl = document.getElementById("sfBurnedTotal");
-  if(burnedEl) burnedEl.textContent = fmt(sigmaFundBurnedSum);
+  if(burnedEl) burnedEl.textContent = fmtSupply(sigmaFundBurnedSum);
   const nextEl = document.getElementById("sfNextStep");
   if(nextEl) nextEl.textContent = usd(step * (Math.floor(Math.max(reached, maxExec) / step) + 1));
 })();
@@ -3362,7 +3356,7 @@ if(sigmaFundBurnedTotalEl){ sigmaFundBurnedTotalEl.textContent = fmt(sigmaFundBu
 })();
 
 const totalBurnedAllEl = document.getElementById("totalBurnedAll");
-if(totalBurnedAllEl){ totalBurnedAllEl.textContent = fmt(totalBurnedAllSum); }
+if(totalBurnedAllEl){ totalBurnedAllEl.textContent = fmtSupply(totalBurnedAllSum); }
 
 
 // Live remaining supply for both tokens, read directly from the blockchain (getTokenSupply).
@@ -3399,6 +3393,12 @@ function updateSupplyChart(supply, isLive){
   }
   const burned = total - supply;
   const other = Math.max(0, supply - lock);
+  const difference = burned - documentedBurnedSum;
+  document.getElementById("totalBurnedAll").textContent = fmtSupply(burned);
+  document.getElementById("additionalBurnedTotal").textContent = fmtSupply(difference);
+  document.getElementById("burnReconciliationNote").textContent = (difference < -0.005 ? "Negative reconciliation: documented burns exceed the on-chain burn total; ledger review required. " : "Additional burns reconcile the documented ledgers with the on-chain supply. ") + (isLive ? "Live on-chain data." : "Last recorded supply snapshot (December 19, 2026).");
+  document.getElementById("heroBurned").textContent = (Math.round(burned / 1e5) / 10).toFixed(1).replace(/\.0$/, "") + "M";
+  document.getElementById("heroRemoved").textContent = ((burned + lock) / total * 100).toFixed(1) + "%";
   const pct = value => (value / total * 100);
   const percentage = value => pct(value).toFixed(2).replace(/\.?0+$/, "") + "%";
   const burnedPct = pct(burned), lockedEnd = pct(burned + lock);
@@ -3418,18 +3418,21 @@ async function loadLiveSupplies(){
   const gfFallback = Math.max(0, (Number(DATA.totalSupply) || 0) - totalBurnedAllSum);
 
   updateSupplyChart(gfFallback, false);
-  const gfSupply = await fetchTokenSupply(DATA.godfatherMint);
+  if(gfEl) gfEl.textContent = fmtSupply(gfFallback - DATA.lockedForever);
+  if(gfLiveDotEl) gfLiveDotEl.title = "Last recorded supply snapshot";
+  const fetchedSupply = await fetchTokenSupply(DATA.godfatherMint);
+  const gfSupply = Number.isFinite(fetchedSupply) && fetchedSupply >= DATA.lockedForever && fetchedSupply <= DATA.totalSupply ? fetchedSupply : null;
   updateSupplyChart(typeof gfSupply === "number" ? gfSupply : gfFallback, typeof gfSupply === "number");
 
   // Circulating supply is defined here as live on-chain supply after burns,
-  // less the 80M $GODFATHΣR permanently locked in the three StakePoint positions.
+  // less the 100M $GODFATHΣR permanently locked in the four StakePoint positions.
   // Permanently locked tokens still exist on-chain but cannot circulate.
   const onChainSupply = (typeof gfSupply === "number") ? gfSupply : gfFallback;
   const circulatingSupply = Math.max(0, onChainSupply - (Number(DATA.lockedForever) || 0));
   if(gfEl){
-    gfEl.textContent = fmt(circulatingSupply);
+    gfEl.textContent = fmtSupply(circulatingSupply);
   }
-  if(typeof gfSupply === "number" && gfLiveDotEl){ gfLiveDotEl.classList.add("on"); }
+  if(typeof gfSupply === "number" && gfLiveDotEl){ { gfLiveDotEl.classList.add("on"); gfLiveDotEl.title = "Live on-chain data"; } }
 }
 loadLiveSupplies();
 
